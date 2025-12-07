@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DISH TV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        // Pass backend data to JS
+        window.FILTER_DATA = {
+            genre: {{ genres|tojson|safe }},
+            contenttype: {{ content_types|tojson|safe }},
+            language: {{ languages|tojson|safe }}
+        };
+    </script>
+</head>
+<body class="bg-black text-white font-inter selection:bg-indigo-500/30">
+
+    <!-- Navbar -->
+    <nav class="border-b border-white/10 bg-black/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-indigo-600 rounded flex items-center justify-center font-bold text-xl">D</div>
+                <span class="font-bold text-lg tracking-wide">Dish TV</span>
+            </div>
+            <button id="globalResetBtn" class="text-xs text-gray-500 hover:text-white transition-colors uppercase tracking-widest hidden">Reset All</button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 md:px-8 py-12">
+        
+        <!-- Header -->
+        <div class="mb-10 text-center">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
+                filter contents across dish tv
+            </h1>
+            <p class="text-gray-400">Tap a category to filter content.</p>
+        </div>
+
+        <!-- BUBBLE FILTERS SECTION -->
+        <div class="relative z-20 mb-12">
+            
+            <!-- Bubbles Container - Increased Gap to gap-8 (32px) -->
+            <div class="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10">
+                
+                <!-- Genre Bubble -->
+                <button class="filter-bubble group md:min-w-[200px] md:pr-10" data-category="genre">
+                    <div class="bubble-content">
+                        <span class="bubble-label font-bold">Genre</span>
+                        <div class="bubble-value text-sm uppercase tracking-wider mt-1 hidden"></div>
+                    </div>
+                    <div class="bubble-icon">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </div>
+                </button>
+
+                <!-- Content Type Bubble -->
+                <button class="filter-bubble group md:min-w-[200px] md:pr-10" data-category="contenttype">
+                    <div class="bubble-content">
+                        <span class="bubble-label font-bold">Content Type</span>
+                        <div class="bubble-value text-sm uppercase tracking-wider mt-1 hidden"></div>
+                    </div>
+                    <div class="bubble-icon">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </div>
+                </button>
+
+                <!-- Language Bubble -->
+                <button class="filter-bubble group md:min-w-[200px] md:pr-10" data-category="language">
+                    <div class="bubble-content">
+                        <span class="bubble-label font-bold">Language</span>
+                        <div class="bubble-value text-sm uppercase tracking-wider mt-1 hidden"></div>
+                    </div>
+                    <div class="bubble-icon">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </div>
+                </button>
+
+            </div>
+
+            <!-- EXPANSION PANEL (Dynamic Content) -->
+            <div id="selectionPanel" class="hidden mt-6 max-w-2xl mx-auto">
+                <div class="bg-gray-900 border border-gray-800 rounded-3xl p-6 shadow-2xl animate-fade-in-up">
+                    
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest" id="panelTitle">SELECT GENRE</h3>
+                        <button id="closePanelBtn" class="text-gray-500 hover:text-white">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+
+                    <div class="relative mb-4">
+                        <input type="text" id="panelSearch" class="w-full bg-black/50 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 transition-colors placeholder-gray-600 text-sm" placeholder="Search...">
+                        <div class="absolute right-3 top-3.5 text-gray-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                    </div>
+
+                    <div id="pillsContainer" class="flex flex-wrap gap-2 max-h-60 overflow-y-auto scrollbar-thin">
+                        <!-- Pills injected by JS -->
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsContainer" class="opacity-0 transition-opacity duration-500 min-h-[300px]">
+            <div class="flex items-center justify-between mb-6 border-t border-white/5 pt-8">
+                <div class="flex items-center gap-3">
+                    <div class="h-6 w-1 bg-indigo-500 rounded-full"></div>
+                    <h2 class="text-2xl font-bold" id="resultTitle">Results</h2>
+                </div>
+            </div>
+
+            <!-- Carousel Container -->
+            <div class="relative group">
+                <div id="carousel" class="flex overflow-x-auto gap-5 pb-8 snap-x snap-mandatory scrollbar-hide px-2">
+                    <!-- Cards injected via JS -->
+                </div>
+                 <!-- Fade overlays -->
+                 <div class="absolute top-0 right-0 h-full w-32 bg-gradient-to-l from-black via-black/50 to-transparent pointer-events-none hidden md:block"></div>
+                
+                 <!-- Carousel Navigation Button (Right) -->
+                <button id="carouselRightBtn" class="absolute top-1/2 -right-4 transform -translate-y-1/2 bg-gray-800/70 text-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30 hidden md:block">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Empty State (Icon Removed) -->
+        <div id="emptyState" class="hidden py-12 text-center">
+            <p class="text-gray-500 text-lg">Complete your selection to view content.</p>
+        </div>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

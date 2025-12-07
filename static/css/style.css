@@ -1,0 +1,187 @@
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+
+/* Custom Thin Scrollbar */
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* -------------------------------------------------- */
+/* NEW BUBBLE/BUTTON UI STYLES */
+/* -------------------------------------------------- */
+
+.filter-bubble {
+    /* Reduced size further */
+    min-width: 130px; /* Reduced from 160px */
+    padding: 12px 16px; /* Reduced padding */
+    border-radius: 16px; 
+    
+    border: 1px solid rgba(71, 85, 105, 0.5); /* Slate-700ish border */
+    background: rgba(30, 41, 59, 0.6); /* Slate-800 background */
+    backdrop-filter: blur(8px);
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    height: 80px; /* Reduced from 100px */
+}
+
+.filter-bubble:hover {
+    background: rgba(51, 65, 85, 0.8);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+.filter-bubble.active {
+    border-color: #6366f1;
+    background: rgba(30, 41, 59, 0.9);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2), 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+/* CHANGED: Selected state is now Dark Indigo instead of White */
+.filter-bubble.has-value {
+    background: rgba(49, 46, 129, 0.8); /* Indigo 900 */
+    border-color: #818cf8; /* Indigo 400 */
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+}
+
+.filter-bubble.has-value .bubble-label {
+    color: #e0e7ff; /* Indigo 100 */
+    font-size: 0.8rem; /* Slightly smaller label */
+}
+
+.filter-bubble.has-value .bubble-value {
+    display: block;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.filter-bubble.has-value .bubble-icon {
+    opacity: 0; 
+}
+
+/* Icon positioning */
+.bubble-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.5;
+    transition: opacity 0.3s;
+}
+
+/* Label positioning */
+.bubble-content {
+    z-index: 10;
+    text-align: center;
+    width: 100%;
+}
+
+.bubble-label {
+    transition: font-size 0.2s;
+    font-size: 1rem; /* Base size */
+}
+
+/* Filter Chips (Pills) */
+.filter-chip {
+    padding: 6px 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: #d1d5db;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-chip:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.filter-chip.selected {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: white;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.3s ease-out forwards;
+}
+
+/* Mobile Tweaks */
+@media (max-width: 768px) {
+    .filter-bubble {
+        min-width: 100%; /* Full width on mobile */
+        width: 100%;
+        padding: 16px;
+        flex-direction: row; /* Horizontal layout on mobile */
+        justify-content: flex-start;
+        height: auto;
+    }
+    
+    .bubble-content {
+        text-align: left;
+        padding-left: 12px;
+    }
+
+    .filter-bubble .bubble-label {
+        font-size: 1rem;
+    }
+    
+    .bubble-icon {
+        display: block;
+        right: 20px;
+    }
+    
+    .bubble-value {
+        font-size: 0.8rem;
+        margin-top: 0;
+    }
+}
